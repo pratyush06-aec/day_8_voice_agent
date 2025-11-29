@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Crimson Isle",
+    "setting": "High Fantasy",
+    "tone": "mysterious, slightly humorous"
+  },
+  "start": "village_square",
+  "scenes": {
+    "village_square": {
+      "title": "Village Square",
+      "description": "You stand in the dusty village square. Children run past and a market merchant hawks fruit.",
+      "choices_hint": "You can inspect the market, talk to the merchant, or head to the forest path.",
+      "npcs": ["merchant"],
+      "items": ["rusty_key"]
+    },
+    "forest_path": {
+      "title": "Forest Path",
+      "description": "A winding path, sunlight through the leaves. Something shimmers under a bush.",
+      "choices_hint": "Look at the shimmer, continue along the path, or head back to the village.",
+      "npcs": [],
+      "items": ["shimmering_stone"]
+    }
+  },
+  "npcs": {
+    "merchant": {
+      "name": "Garron",
+      "description": "A plump merchant with a barkeep's laugh and a sharp eye."
+    }
+  },
+  "items": {
+    "rusty_key": { "name": "Rusty Key", "desc": "A small iron key, worn by time." },
+    "shimmering_stone": { "name": "Shimmering Stone", "desc": "A faintly glowing pebble." }
+  }
+}
