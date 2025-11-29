@@ -1,214 +1,277 @@
-# AI Voice Agents Challenge - Starter Repository
+🎙️ Day 8 — Voice Game Master (D&D-Style Adventure)
 
-Welcome to the **AI Voice Agents Challenge** by [murf.ai](https://murf.ai)!
+A fully voice-driven interactive story GM built using LiveKit, Gemini, Murf AI, and a JSON world model.
 
-## About the Challenge
+Welcome to Day 8 of the 10 Days of Voice Agents Challenge!
 
-We just launched **Murf Falcon** – the consistently fastest TTS API, and you're going to be among the first to test it out in ways never thought before!
+Today’s project transforms your voice agent into a D&D-style Game Master that narrates scenes, responds dynamically to player actions, remembers the story state, and optionally saves/loads game sessions.
 
-**Build 10 AI Voice Agents over the course of 10 Days** along with help from our devs and the community champs, and win rewards!
+This day introduces story engines, continuity tracking, world JSON files, and session persistence — all inside a realtime voice conversation.
 
-### How It Works
+🚀 What This Project Does (MVP)
+✔ Voice-Driven D&D-Style Game Master
 
-- One task to be provided everyday along with a GitHub repo for reference
-- Build a voice agent with specific personas and skills
-- Post on GitHub and share with the world on LinkedIn!
+The agent plays the role of a GM in a universe you define (fantasy, sci-fi, post-apocalyptic, etc).
 
-## Repository Structure
+✔ Story narration + branching
 
-This is a **monorepo** that contains both the backend and frontend for building voice agent applications. It's designed to be your starting point for each day's challenge task.
+The GM describes scenes, reacts to player choices, and always ends with:
+“What do you do?”
 
-```
-falcon-tdova-nov25-livekit/
-├── backend/          # LiveKit Agents backend with Murf Falcon TTS
-├── frontend/         # React/Next.js frontend for voice interaction
-├── start_app.sh      # Convenience script to start all services
-└── README.md         # This file
-```
+✔ Maintains story continuity
 
-### Backend
+Remembers:
 
-The backend is based on [LiveKit's agent-starter-python](https://github.com/livekit-examples/agent-starter-python) with modifications to integrate **Murf Falcon TTS** for ultra-fast, high-quality voice synthesis.
+Player choices
 
-**Features:**
+NPC names
 
-- Complete voice AI agent framework using LiveKit Agents
-- Murf Falcon TTS integration for fastest text-to-speech
-- LiveKit Turn Detector for contextually-aware speaker detection
-- Background voice cancellation
-- Integrated metrics and logging
-- Complete test suite with evaluation framework
-- Production-ready Dockerfile
+Items
 
-[→ Backend Documentation](./backend/README.md)
+Current scene
 
-### Frontend
+Story history
 
-The frontend is based on [LiveKit's agent-starter-react](https://github.com/livekit-examples/agent-starter-react), providing a modern, beautiful UI for interacting with your voice agents.
+✔ Supports a JSON world model (optional but recommended)
 
-**Features:**
+You define:
 
-- Real-time voice interaction with LiveKit Agents
-- Camera video streaming support
-- Screen sharing capabilities
-- Audio visualization and level monitoring
-- Light/dark theme switching
-- Highly customizable branding and UI
+start scene
 
-[→ Frontend Documentation](./frontend/README.md)
+scenes: title, description, hints, optional transitions
 
-## Quick Start
+Saved in:
 
-### Prerequisites
+shared-data/day8_world.json
 
-Make sure you have the following installed:
+✔ Session save & load system
 
-- Python 3.9+ with [uv](https://docs.astral.sh/uv/) package manager
-- Node.js 18+ with pnpm
-- [LiveKit CLI](https://docs.livekit.io/home/cli/cli-setup) (optional but recommended)
-- [LiveKit Server](https://docs.livekit.io/home/self-hosting/local/) for local development
+The player can say:
 
-### 1. Clone the Repository
+“Save my progress”
 
-```bash
-git clone <your-repo-url>
-cd falcon-tdova-nov25-livekit
-```
+“Restart the story”
 
-### 2. Backend Setup
+Saved sessions are written to:
 
-```bash
-cd backend
+shared-data/day8_sessions/
+session-{id}.json
 
-# Install dependencies
-uv sync
+📁 Files & Paths (Important)
+Main agent code
+backend/src/agent.py
 
-# Copy environment file and configure
-cp .env.example .env.local
+World definition
+shared-data/day8_world.json     ← You create this manually
 
-# Edit .env.local with your credentials:
-# - LIVEKIT_URL
-# - LIVEKIT_API_KEY
-# - LIVEKIT_API_SECRET
-# - MURF_API_KEY (for Falcon TTS)
-# - GOOGLE_API_KEY (for Gemini LLM)
-# - DEEPGRAM_API_KEY (for Deepgram STT)
+Saved sessions directory
+shared-data/day8_sessions/      ← Auto-created
 
-# Download required models
-uv run python src/agent.py download-files
-```
+Per-session state stored via ctx.userdata:
+{
+  "world": {...},
+  "scene_id": "start",
+  "story_history": [...],
+  "turn_count": 0,
+  "player_name": "...",
+}
 
-For LiveKit Cloud users, you can automatically populate credentials:
+📜 Example Files
+✅ shared-data/day8_world.json (sample)
+{
+  "universe": "Crimson Realms — a dark fantasy world of ruins and whispered magic",
+  "start": "ancient_bridge",
+  "scenes": {
+    "ancient_bridge": {
+      "title": "The Ancient Bridge",
+      "description": "Moonlight spills across a crumbling stone bridge suspended above a silent ravine. Red mist swirls below, glowing faintly with trapped souls.",
+      "choices_hint": "You can examine the carvings, shout into the ravine, cross the bridge, or look for another path."
+    },
+    "forest_path": {
+      "title": "The Forest Path",
+      "description": "You step into a maze of gnarled trees. Their twisted branches scrape together like whispering bones.",
+      "choices_hint": "You could follow the footprints, investigate the rustling noise, or climb a tree to get your bearings."
+    }
+  }
+}
 
-```bash
-lk cloud auth
-lk app env -w -d .env.local
-```
 
-### 3. Frontend Setup
+You should design 8–15 scenes for a full play session.
 
-```bash
-cd frontend
+✅ Example Saved Session
 
-# Install dependencies
-pnpm install
+(Saved automatically using save_session tool.)
 
-# Copy environment file and configure
-cp .env.example .env.local
+shared-data/day8_sessions/session-bridge01.json
 
-# Edit .env.local with the same LiveKit credentials
-```
+{
+  "player": "Aarav",
+  "scene_id": "forest_path",
+  "turn_count": 7,
+  "story_history": [
+    { "speaker": "GM", "text": "You arrive at the ancient bridge...", "time": "2025-02-16T14:22:11Z" },
+    { "speaker": "player", "text": "I cross the bridge.", "time": "2025-02-16T14:22:22Z" }
+  ]
+}
 
-### 4. Run the Application
+🧠 Core Code Structure (Short Guide)
+✔ 1. Load world JSON
+world = load_world()
 
-#### Install livekit server
+✔ 2. GM Persona in Agent()
 
-```bash
-brew install livekit
-```
+Inside Assistant.__init__():
 
-You have two options:
+Universe name (from your JSON)
 
-#### Option A: Use the convenience script (runs everything)
+Role: Game Master
 
-```bash
-# From the root directory
-chmod +x start_app.sh
-./start_app.sh
-```
+Rules:
 
-This will start:
+Always end with “What do you do?”
 
-- LiveKit Server (in dev mode)
-- Backend agent (listening for connections)
-- Frontend app (at http://localhost:3000)
+Maintain continuity
 
-#### Option B: Run services individually
+Do not reveal system messages
 
-```bash
-# Terminal 1 - LiveKit Server
-livekit-server --dev
+Restart or save story when asked
 
-# Terminal 2 - Backend Agent
-cd backend
+✔ 3. Append story history
+append_history(ctx, "GM", "...scene...")
+append_history(ctx, "player", "...utterance...")
+
+✔ 4. Story state in userdata
+userdata={
+    "world": world,
+    "scene_id": world["start"],
+    "story_history": [],
+    "turn_count": 0,
+    "player_name": None
+}
+
+✔ 5. Tools Available to LLM
+
+All placed inside Assistant:
+
+save_session(ctx, session_id)
+
+Writes:
+
+{ "player", "scene_id", "turn_count", "story_history" }
+
+restart_story(ctx)
+
+Resets scene + story history.
+
+get_current_scene(ctx)
+
+Returns title + description + hint for LLM use.
+
+🎮 Conversation Flow (Recommended GM Logic)
+1. Introduction
+
+GM introduces the world:
+
+“You awaken on an ancient stone bridge, deep in the Crimson Realms. The air tastes of old magic. What do you do?”
+
+2. Player speaks
+
+STT → LLM interprets the action.
+
+3. GM responds with:
+
+Narration (1–3 short paragraphs)
+
+Updated scene if appropriate
+
+Final line: “What do you do?”
+
+4. Story continuity tracking
+
+All history stored in:
+
+ctx.userdata["story_history"]
+
+5. Minimum 8–15 turns
+
+Ensures a full story arc.
+
+6. Optional commands
+
+“Restart story” → calls restart tool
+
+“Save session as ___” → calls save_session
+
+“Where am I?” → responds using get_current_scene
+
+🧪 How to Test Locally
+✔ 1. Ensure world JSON exists
+shared-data/day8_world.json
+
+✔ 2. Run backend
 uv run python src/agent.py dev
 
-# Terminal 3 - Frontend
-cd frontend
-pnpm dev
-```
+✔ 3. Start frontend
+npm run dev
 
-Then open http://localhost:3000 in your browser!
+✔ 4. Open browser at
+http://localhost:3000
 
-## Daily Challenge Tasks
 
-Each day, you'll receive a new task that builds upon your voice agent. The tasks will help you:
+Begin speaking:
 
-- Implement different personas and conversation styles
-- Add custom tools and capabilities
-- Integrate with external APIs
-- Build domain-specific agents (customer service, tutoring, etc.)
-- Optimize performance and user experience
+“Hello Game Master”
 
-**Stay tuned for daily task announcements!**
+“Look around”
 
-## Documentation & Resources
+“Walk across the bridge”
 
-- [Murf Falcon TTS Documentation](https://murf.ai/api/docs/text-to-speech/streaming)
-- [LiveKit Agents Documentation](https://docs.livekit.io/agents)
-- [Original Backend Template](https://github.com/livekit-examples/agent-starter-python)
-- [Original Frontend Template](https://github.com/livekit-examples/agent-starter-react)
+“Restart the story”
 
-## Testing
+“Save session as bridge01”
 
-The backend includes a comprehensive test suite:
+✅ MVP Completion Checklist (Day 8)
 
-```bash
-cd backend
-uv run pytest
-```
+You’re DONE for Day 8 if:
 
-Learn more about testing voice agents in the [LiveKit testing documentation](https://docs.livekit.io/agents/build/testing/).
+🎯 GM Narration
 
-## Contributing & Community
+✔ GM persona defined
+✔ Clear universe + tone
+✔ Always ends with “What do you do?”
 
-This is a challenge repository, but we encourage collaboration and knowledge sharing!
+🎯 Story Engine
 
-- Share your solutions and learnings on GitHub
-- Post about your progress on LinkedIn
-- Join the [LiveKit Community Slack](https://livekit.io/join-slack)
-- Connect with other challenge participants
+✔ Maintains memory (history, items, scenes)
+✔ Tracks turn count
+✔ Supports at least one meaningful mini-arc
 
-## License
+🎯 World Model
 
-This project is based on MIT-licensed templates from LiveKit and includes integration with Murf Falcon. See individual LICENSE files in backend and frontend directories for details.
+✔ day8_world.json created
+✔ At least 5–10 scenes
+✔ Hints provided for each scene
 
-## Have Fun!
+🎯 Tools
 
-Remember, the goal is to learn, experiment, and build amazing voice AI agents. Don't hesitate to be creative and push the boundaries of what's possible with Murf Falcon and LiveKit!
+✔ save_session
+✔ restart_story
+✔ get_current_scene
 
-Good luck with the challenge!
+🎯 Persistence
 
----
+✔ Session JSON saved under shared-data/day8_sessions/
+✔ Session can be resumed (optional)
 
-Built for the AI Voice Agents Challenge by murf.ai
+🚀 Day 8 of #10DaysofAIVoiceAgents — I Built a Voice Game Master!
+
+Now my agent can:
+
+✔ Narrate a D&D-style adventure
+✔ React dynamically to player actions
+✔ Maintain continuity across turns
+✔ Load a JSON world model
+✔ Save and restart story sessions
+✔ Run fully voice-only via LiveKit
+
+#MurfAI #VoiceAI #LiveKit #Gemini #AIAgents #GameMaster #DnD #StoryAI #TTS #STT #RPG #BuildInPublic #Day8 #10DaysofAIVoiceAgents
